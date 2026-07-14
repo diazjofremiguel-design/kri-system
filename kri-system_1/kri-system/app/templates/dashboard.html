@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Riesgo Operacional · Sistema KRI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <p class="brand__eyebrow">Key Risk Indicators</p>
+        <h1 class="brand__title">Panel de Riesgo Operacional</h1>
+        <p class="brand__sub">Estado en tiempo real, histórico y alertas tempranas de los indicadores clave de riesgo.</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="btn-refresh">Actualizar</button>
+        <button class="btn btn--primary" id="btn-ingest">Ingestar datos</button>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <section class="kpis" id="kpis" aria-label="Indicadores de cabecera">
+      <div class="kpi">
+        <p class="kpi__label">Indicadores</p>
+        <div class="kpi__value" id="kpi-total">—</div>
+      </div>
+      <div class="kpi">
+        <p class="kpi__label">Distribución por nivel</p>
+        <div class="kpi__value" id="kpi-high" style="color:var(--high)">—</div>
+        <div class="kpi__dist">
+          <span><i class="dot dot--Alto"></i><b id="d-alto">0</b> Alto</span>
+          <span><i class="dot dot--Medio"></i><b id="d-medio">0</b> Medio</span>
+          <span><i class="dot dot--Bajo"></i><b id="d-bajo">0</b> Bajo</span>
+        </div>
+      </div>
+      <div class="kpi">
+        <p class="kpi__label">Alertas generadas</p>
+        <div class="kpi__value" id="kpi-alerts">—</div>
+      </div>
+      <div class="kpi">
+        <p class="kpi__label">Mediciones registradas</p>
+        <div class="kpi__value" id="kpi-measures">—</div>
+      </div>
+    </section>
+
+    <!-- Estado actual de KRIs -->
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Estado actual</h2>
+        <span class="section__note" id="last-update"></span>
+      </div>
+      <div class="filter" id="source-filter" role="tablist" aria-label="Filtrar por fuente"></div>
+      <div class="grid" id="kri-grid"></div>
+    </section>
+
+    <!-- Histórico -->
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Histórico</h2>
+        <select class="select" id="history-select" aria-label="Seleccionar indicador"></select>
+      </div>
+      <div class="panel">
+        <div class="chart-box"><canvas id="history-chart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Alertas -->
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Alertas recientes</h2>
+        <span class="section__note">umbral crítico superado</span>
+      </div>
+      <div class="panel">
+        <table class="table">
+          <thead>
+            <tr><th>Fecha</th><th>Indicador</th><th>Valor</th><th>Umbral</th><th>Nivel</th><th>Canal</th></tr>
+          </thead>
+          <tbody id="alerts-body"><tr><td colspan="6" class="empty">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Conectores de seguridad -->
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Conectores de seguridad</h2>
+        <button class="btn btn--primary" id="btn-sync-all">Sincronizar todo</button>
+      </div>
+      <div class="conn-grid" id="conn-grid"></div>
+    </section>
+
+    <!-- Reportes -->
+    <section class="section">
+      <div class="section__head">
+        <h2 class="section__title">Reportes</h2>
+        <span class="section__note">mensual y anual</span>
+      </div>
+      <div class="panel">
+        <div class="controls">
+          <label class="kpi__label" style="margin:0">Año</label>
+          <select class="select" id="report-year"></select>
+          <label class="kpi__label" style="margin:0">Mes</label>
+          <select class="select" id="report-month">
+            <option value="">Todo el año</option>
+          </select>
+          <button class="btn btn--primary" id="btn-report">Ver reporte</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

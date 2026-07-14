@@ -1,0 +1,62 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: kri-db
+    environment:
+      POSTGRES_USER: kri
+      POSTGRES_PASSWORD: kri_secret
+      POSTGRES_DB: kri
+    volumes:
+      - kri_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kri -d kri"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: kri-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://kri:kri_secret@db:5432/kri
+      KRI_CONFIG_PATH: /app/config/kris.yaml
+      DATA_SOURCE_CSV: /app/data/sample_metrics.csv
+      INGESTION_INTERVAL_MINUTES: "60"
+      CONNECTOR_INTERVAL_MINUTES: "30"
+      SEED_DEMO_DATA: "true"
+      # --- Alertas por correo (opcional). Deja SMTP_HOST vacío para solo-log.
+      SMTP_HOST: ""
+      SMTP_PORT: "587"
+      SMTP_USER: ""
+      SMTP_PASSWORD: ""
+      SMTP_USE_TLS: "true"
+      ALERT_FROM: "kri-system@example.com"
+      ALERT_TO: ""
+      # --- Sophos XDR (vacío => modo demo) ---
+      SOPHOS_CLIENT_ID: ""
+      SOPHOS_CLIENT_SECRET: ""
+      SOPHOS_DATA_REGION: "us01"
+      # --- Cisco Duo MFA (vacío => modo demo) ---
+      DUO_INTEGRATION_KEY: ""
+      DUO_SECRET_KEY: ""
+      DUO_API_HOST: ""
+      # --- Wazuh (vacío => modo demo) ---
+      WAZUH_API_URL: ""
+      WAZUH_USER: "wazuh"
+      WAZUH_PASSWORD: "wazuh"
+      WAZUH_INDEXER_URL: ""
+      WAZUH_MIN_LEVEL: "12"
+      WAZUH_VERIFY_SSL: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./config:/app/config
+      - ./data:/app/data
+    restart: unless-stopped
+
+volumes:
+  kri_pgdata:

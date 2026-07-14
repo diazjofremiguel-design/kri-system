@@ -1,0 +1,232 @@
+# =============================================================================
+# Catálogo de KRIs (Key Risk Indicators)
+# -----------------------------------------------------------------------------
+# Cada indicador define:
+#   - formula:    expresión evaluada sobre las métricas ingestadas.
+#   - unit:       unidad de presentación.
+#   - direction:  "higher_worse"  -> valores altos = más riesgo
+#                 "lower_worse"   -> valores bajos = más riesgo
+#   - thresholds: cortes que separan los niveles Bajo / Medio / Alto.
+#   - critical:   umbral que dispara ALERTA temprana.
+#
+# Los umbrales se interpretan según 'direction':
+#   higher_worse: valor <  warning        -> Bajo
+#                 warning <= valor < high  -> Medio
+#                 valor >= high            -> Alto
+#   lower_worse:  valor >  warning        -> Bajo
+#                 high < valor <= warning  -> Medio
+#                 valor <= high            -> Alto
+# =============================================================================
+
+kris:
+  - code: FAIL_RATE
+    name: "Tasa de fallos de transacciones"
+    category: "Operacional"
+    description: "Porcentaje de transacciones fallidas sobre el total procesado."
+    formula: "failed_transactions / total_transactions * 100"
+    unit: "%"
+    direction: higher_worse
+    thresholds:
+      warning: 2.0
+      high: 5.0
+    critical: 5.0
+
+  - code: SYS_DOWNTIME
+    name: "Tiempo de inactividad de sistemas"
+    category: "Tecnología"
+    description: "Minutos de indisponibilidad de los sistemas críticos en el periodo."
+    formula: "downtime_minutes"
+    unit: "min"
+    direction: higher_worse
+    thresholds:
+      warning: 30
+      high: 120
+    critical: 120
+
+  - code: SLA_COMPLIANCE
+    name: "Cumplimiento de SLA"
+    category: "Servicio"
+    description: "Porcentaje de tickets resueltos dentro del acuerdo de nivel de servicio."
+    formula: "sla_met / sla_total * 100"
+    unit: "%"
+    direction: lower_worse
+    thresholds:
+      warning: 95.0
+      high: 90.0
+    critical: 90.0
+
+  - code: FRAUD_LOSS
+    name: "Pérdida por fraude"
+    category: "Financiero"
+    description: "Monto de pérdidas confirmadas por fraude en el periodo."
+    formula: "fraud_amount"
+    unit: "USD"
+    direction: higher_worse
+    thresholds:
+      warning: 10000
+      high: 50000
+    critical: 50000
+
+  - code: STAFF_TURNOVER
+    name: "Rotación de personal clave"
+    category: "Recursos Humanos"
+    description: "Porcentaje de bajas de personal clave respecto a la plantilla."
+    formula: "key_staff_departures / key_staff_total * 100"
+    unit: "%"
+    direction: higher_worse
+    thresholds:
+      warning: 5.0
+      high: 12.0
+    critical: 12.0
+
+  # ===========================================================================
+  # MÓDULO 1 · Sophos XDR (IOA de comportamiento + IoC ponderados con MITRE ATT&CK)
+  # ===========================================================================
+  - code: SOPHOS_IOA_DETECTIONS
+    name: "Detecciones IOA (comportamiento del atacante)"
+    category: "Sophos XDR"
+    source: sophos
+    description: "Número de Indicadores de Ataque (comportamiento) observados en la ventana."
+    formula: "ioa_detections"
+    unit: ""
+    direction: higher_worse
+    thresholds:
+      warning: 3
+      high: 8
+    critical: 8
+
+  - code: SOPHOS_IOC_MITRE_SCORE
+    name: "Riesgo IoC ponderado (MITRE ATT&CK)"
+    category: "Sophos XDR"
+    source: sophos
+    description: "Puntaje de compromiso ponderado por táctica MITRE ATT&CK de los IoC detectados."
+    formula: "ioc_mitre_score"
+    unit: "pts"
+    direction: higher_worse
+    thresholds:
+      warning: 40
+      high: 70
+    critical: 70
+
+  - code: SOPHOS_CRITICAL_ALERTS
+    name: "Alertas críticas de seguridad"
+    category: "Sophos XDR"
+    source: sophos
+    description: "Alertas Sophos de severidad alta/crítica en la ventana."
+    formula: "critical_alerts"
+    unit: ""
+    direction: higher_worse
+    thresholds:
+      warning: 1
+      high: 3
+    critical: 3
+
+  # ===========================================================================
+  # MÓDULO 2 · Cisco Duo MFA (indicadores de riesgo de autenticación)
+  # ===========================================================================
+  - code: DUO_IMPOSSIBLE_TRAVEL
+    name: "Viaje imposible (geo-velocidad)"
+    category: "Duo MFA"
+    source: duo
+    description: "Inicios de sesión desde ubicaciones físicamente imposibles en poco tiempo."
+    formula: "impossible_travel"
+    unit: ""
+    direction: higher_worse
+    thresholds:
+      warning: 1
+      high: 3
+    critical: 3
+
+  - code: DUO_IP_REPUTATION
+    name: "Autenticaciones desde IP de mala reputación"
+    category: "Duo MFA"
+    source: duo
+    description: "Accesos desde proxies anónimos, nodos Tor o botnets conocidas."
+    formula: "bad_ip_auths"
+    unit: ""
+    direction: higher_worse
+    thresholds:
+      warning: 2
+      high: 5
+    critical: 5
+
+  - code: DUO_NEW_DEVICE
+    name: "Dispositivos nuevos o no reconocidos"
+    category: "Duo MFA"
+    source: duo
+    description: "Primeras apariciones de navegador/SO/dispositivo no reconocido."
+    formula: "new_devices"
+    unit: ""
+    direction: higher_worse
+    thresholds:
+      warning: 5
+      high: 15
+    critical: 15
+
+  - code: DUO_BEHAVIOR_ANOMALY
+    name: "Anomalías de comportamiento (horario)"
+    category: "Duo MFA"
+    source: duo
+    description: "Inicios de sesión en horarios inusuales o fuera del patrón del usuario."
+    formula: "behavior_anomalies"
+    unit: ""
+    direction: higher_worse
+    thresholds:
+      warning: 4
+      high: 10
+    critical: 10
+
+  # ===========================================================================
+  # MÓDULO 3 · Wazuh (SIEM/HIDS)
+  # ===========================================================================
+  - code: WAZUH_EXFILTRATION
+    name: "Indicios de exfiltración de datos"
+    category: "Wazuh"
+    source: wazuh
+    description: "Volumen inusual de archivos transferidos por un endpoint en poco tiempo."
+    formula: "exfiltration_events"
+    unit: ""
+    direction: higher_worse
+    thresholds:
+      warning: 1
+      high: 3
+    critical: 3
+
+  - code: WAZUH_BRUTE_FORCE
+    name: "Ataques de fuerza bruta"
+    category: "Wazuh"
+    source: wazuh
+    description: "Incidentes con intentos fallidos de login sobre el umbral en menos de 5 minutos."
+    formula: "brute_force_incidents"
+    unit: ""
+    direction: higher_worse
+    thresholds:
+      warning: 2
+      high: 6
+    critical: 6
+
+  - code: WAZUH_CRITICAL_CVE
+    name: "Endpoints con CVE crítico sin parchear"
+    category: "Wazuh"
+    source: wazuh
+    description: "Endpoints con vulnerabilidades de severidad Alta/Crítica sin remediar."
+    formula: "endpoints_critical_cve"
+    unit: ""
+    direction: higher_worse
+    thresholds:
+      warning: 3
+      high: 10
+    critical: 10
+
+  - code: WAZUH_INTEGRITY
+    name: "Modificaciones no autorizadas (FIM)"
+    category: "Wazuh"
+    source: wazuh
+    description: "Cambios en archivos o registros críticos del sistema (integridad)."
+    formula: "integrity_violations"
+    unit: ""
+    direction: higher_worse
+    thresholds:
+      warning: 1
+      high: 4
+    critical: 4

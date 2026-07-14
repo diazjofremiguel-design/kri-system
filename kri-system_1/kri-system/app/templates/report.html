@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reporte {{ report.scope }} · {{ report.label }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <style>
+    .report-head { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; padding:32px 0 20px; border-bottom:1px solid var(--hairline); margin-bottom:28px; flex-wrap:wrap; }
+    .report-title { font-family:var(--font-display); font-size:28px; font-weight:600; margin:6px 0 0; }
+    .stat-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:32px; }
+    .report-table td.num { font-family:var(--font-mono); text-align:right; }
+    .report-table th.num { text-align:right; }
+    @media print {
+      body::before { display:none; }
+      .no-print { display:none !important; }
+      body { background:#fff; color:#111; }
+      .panel, .kpi { border-color:#ddd; background:#fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="report-head">
+      <div>
+        <p class="brand__eyebrow">Reporte {{ report.scope }} · KRIs</p>
+        <h1 class="report-title">{{ report.label }}</h1>
+        <p class="brand__sub">Periodo {{ report.period_start[:10] }} a {{ report.period_end[:10] }}</p>
+      </div>
+      <div class="toolbar no-print">
+        <button class="btn" onclick="window.close()">Cerrar</button>
+        <button class="btn btn--primary" onclick="window.print()">Imprimir / PDF</button>
+      </div>
+    </header>
+
+    <section class="stat-row">
+      <div class="kpi">
+        <p class="kpi__label">Mediciones</p>
+        <div class="kpi__value">{{ report.total_measurements }}</div>
+      </div>
+      <div class="kpi">
+        <p class="kpi__label">Alertas críticas</p>
+        <div class="kpi__value" style="color:var(--high)">{{ report.total_alerts }}</div>
+      </div>
+      <div class="kpi">
+        <p class="kpi__label">Distribución de niveles</p>
+        <div class="kpi__dist" style="margin-top:14px">
+          <span><i class="dot dot--Alto"></i><b>{{ report.level_summary.Alto }}</b></span>
+          <span><i class="dot dot--Medio"></i><b>{{ report.level_summary.Medio }}</b></span>
+          <span><i class="dot dot--Bajo"></i><b>{{ report.level_summary.Bajo }}</b></span>
+        </div>
+      </div>
+      <div class="kpi">
+        <p class="kpi__label">Generado</p>
+        <div class="kpi__value" style="font-size:15px;font-family:var(--font-mono)">{{ report.generated_at[:19] }}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section__head"><h2 class="section__title">Detalle por indicador</h2></div>
+      <div class="panel">
+        <table class="table report-table">
+          <thead>
+            <tr>
+              <th>Indicador</th><th>Categoría</th>
+              <th class="num">Muestras</th><th class="num">Promedio</th>
+              <th class="num">Máximo</th><th class="num">Mínimo</th>
+              <th class="num">Último</th><th>Nivel predominante</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in report.indicators %}
+            <tr>
+              <td>{{ it.name }}</td>
+              <td>{{ it.category }}</td>
+              <td class="num">{{ it.count }}</td>
+              <td class="num">{% if it.avg is not none %}{{ it.avg }}{{ it.unit }}{% else %}—{% endif %}</td>
+              <td class="num">{% if it.max is not none %}{{ it.max }}{{ it.unit }}{% else %}—{% endif %}</td>
+              <td class="num">{% if it.min is not none %}{{ it.min }}{{ it.unit }}{% else %}—{% endif %}</td>
+              <td class="num">{% if it.last is not none %}{{ it.last }}{{ it.unit }}{% else %}—{% endif %}</td>
+              <td>
+                {% set lvl = it.dominant_level %}
+                <span class="badge badge--{{ lvl if lvl in ['Alto','Medio','Bajo'] else 'none' }}">{{ lvl }}</span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
